@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>NFC SERVER PROTECTION</title>
+
+<style>
+body {
+  background: black;
+  color: #d400ff;
+  font-family: monospace;
+  text-align: center;
+}
+
+h1 {
+  color: #ff0033;
+  text-shadow: 0 0 15px #d400ff;
+}
+
+.container {
+  width: 90%;
+  margin: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+}
+
+.card {
+  width: 260px;
+  border: 2px solid #ff0033;
+  padding: 10px;
+  box-shadow: 0 0 20px #d400ff, 0 0 20px #ff0033;
+  background: rgba(0,0,0,0.8);
+}
+
+.card img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border: 2px solid #d400ff;
+}
+
+.ok { color: #00ff66; }
+.danger { color: #ff0033; }
+
+input {
+  padding: 8px;
+  width: 180px;
+  margin: 5px;
+  background: black;
+  border: 1px solid #d400ff;
+  color: #ff0033;
+}
+
+button {
+  background: linear-gradient(90deg, #d400ff, #ff0033);
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  cursor: pointer;
+  margin: 5px;
+  box-shadow: 0 0 15px #d400ff;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+#adminPanel {
+  display: none;
+  margin-top: 20px;
+  border-top: 2px solid #ff0033;
+  padding-top: 20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🍇 NFC SERVER PROTECTION 🍇</h1>
+
+<div class="container" id="serverList"></div>
+
+<button onclick="login()">🔐 PANEL ADMIN</button>
+
+<div id="adminPanel">
+
+  <h2>💀 ADMIN DASHBOARD 💀</h2>
+
+  <input id="name" placeholder="Nombre server">
+  <input id="status" placeholder="PROTEGIDO / RIESGO">
+  <input id="image" placeholder="URL imagen">
+  <br>
+
+  <button onclick="addServer()">Agregar Server</button>
+
+</div>
+
+<script>
+
+let isAdmin = false;
+let servers = [];
+
+// CARGAR SERVERS
+function loadServers() {
+  const data = localStorage.getItem("servers");
+  if (data) {
+    servers = JSON.parse(data);
+    renderServers();
+  }
+}
+
+// GUARDAR SERVERS
+function saveServers() {
+  localStorage.setItem("servers", JSON.stringify(servers));
+}
+
+// MOSTRAR SERVERS
+function renderServers() {
+  const container = document.getElementById("serverList");
+  container.innerHTML = "";
+
+  servers.forEach(s => {
+    let color = s.status.toLowerCase() === "riesgo" ? "danger" : "ok";
+
+    container.innerHTML += `
+      <div class="card">
+        <img src="${s.image}">
+        <h2>${s.name}</h2>
+        <p>Status: <span class="${color}">${s.status}</span></p>
+      </div>
+    `;
+  });
+}
+
+// LOGIN ADMIN
+function login() {
+  let pass = prompt("Clave admin:");
+
+  if(pass === "T9@qL7v#X2mP$8rK") {
+    isAdmin = true;
+    document.getElementById("adminPanel").style.display = "block";
+    alert("Acceso ADMIN permitido 💀");
+  } else {
+    alert("Clave incorrecta ❌");
+  }
+}
+
+// AGREGAR SERVER
+function addServer() {
+
+  if(!isAdmin) {
+    alert("No eres admin ❌");
+    return;
+  }
+
+  let name = document.getElementById("name").value;
+  let status = document.getElementById("status").value;
+  let image = document.getElementById("image").value;
+
+  servers.push({ name, status, image });
+
+  saveServers();
+  renderServers();
+}
+
+loadServers();
+
+</script>
+
+</body>
+</html>
+
